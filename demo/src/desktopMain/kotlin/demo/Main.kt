@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
@@ -48,6 +49,7 @@ import io.github.wanxiang.liquidbar.LiquidBottomBarHost
 import io.github.wanxiang.liquidbar.LiquidBottomBarItem
 import io.github.wanxiang.liquidbar.LiquidBottomBarSearchHost
 import io.github.wanxiang.liquidbar.LiquidCollapsibleBar
+import io.github.wanxiang.liquidbar.LiquidAdaptiveBarHost
 import io.github.wanxiang.liquidbar.LiquidSheetBar
 import io.github.wanxiang.liquidbar.LiquidVerticalBarHost
 import io.github.wanxiang.liquidbar.rememberLiquidScrollHide
@@ -79,6 +81,8 @@ private fun DemoScreen() {
     var selected by remember { mutableIntStateOf(0) }
     var style by remember { mutableIntStateOf(0) }
     val gridState = rememberLazyGridState()
+    val winSize = LocalWindowInfo.current.containerSize
+    val isLandscape = winSize.height > 0 && winSize.width > winSize.height
     val hide = rememberLiquidScrollHide(
         scrollOffset = { gridState.firstVisibleItemIndex * 10_000 + gridState.firstVisibleItemScrollOffset },
     )
@@ -101,7 +105,7 @@ private fun DemoScreen() {
                 .fillMaxSize()
                 .then(Modifier.layerBackdrop(glassBackdrop)),
             contentPadding = PaddingValues(
-                start = if (style == 3) 100.dp else 20.dp,
+                start = if (style == 3 || (style == 6 && isLandscape)) 100.dp else 20.dp,
                 end = 20.dp,
                 top = 28.dp,
                 bottom = 44.dp,
@@ -132,6 +136,7 @@ private fun DemoScreen() {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         StyleChip("贴底长条", style == 4) { style = 4 }
                         StyleChip("滚动隐藏${if (hide.hidden) "·已隐藏" else ""}", style == 5) { style = 5 }
+                        StyleChip("自适应", style == 6) { style = 6 }
                     }
                     }
                 }
@@ -228,6 +233,33 @@ private fun DemoScreen() {
             ) {
                 tabs.forEachIndexed { index, label -> TabItem(index, label, selected) { selected = it } }
             }
+        } else if (style == 6) {
+            LiquidAdaptiveBarHost(
+                selectedIndex = selected,
+                onSelected = { selected = it },
+                backdrop = glassBackdrop,
+                tabsCount = tabs.size,
+                modifier = Modifier.fillMaxSize(),
+                content = {
+                    tabs.forEachIndexed { index, label -> TabItem(index, label, selected) { selected = it } }
+                },
+                verticalContent = {
+                    tabs.forEachIndexed { index, label ->
+                        LiquidVerticalBarItem(selected = selected == index, onClick = { selected = index }) {
+                            Icon(
+                                imageVector = when (label) {
+                                    "首页" -> Icons.Filled.Home
+                                    "收藏" -> Icons.Filled.Star
+                                    "搜索" -> Icons.Filled.Search
+                                    else -> Icons.Filled.Person
+                                },
+                                contentDescription = label,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                    }
+                },
+            )
         } else {
             LiquidCollapsibleBar(
                 selectedIndex = selected,

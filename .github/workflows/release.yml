@@ -1,0 +1,42 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build library
+        continue-on-error: true
+        run: |
+          chmod +x gradlew
+          ./gradlew :liquidbar:assemble --no-daemon --stacktrace
+
+      - name: Pack source
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ -z "$VERSION" ] || [ "$VERSION" = "$GITHUB_REF_NAME" ]; then VERSION="dev"; fi
+          zip -qr "LiquidBottomBar-${VERSION}.zip" . \
+            -x "*/build/*" "build/*" ".git/*" ".gradle/*" "*/.gradle/*"
+          ls -lh LiquidBottomBar-*.zip
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: LiquidBottomBar-*.zip
+          generate_release_notes: true
+          fail_on_unmatched_files: true
