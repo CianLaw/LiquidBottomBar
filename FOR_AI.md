@@ -143,6 +143,11 @@ scaleY                  = spring(0.7f, 250f, 0.001f)
 - 向下 delta > 8 隐藏，向上 delta < -8 显示，回到顶部强制显示
 - 位移 120dp 配 spring(0.85f, 420f)
 
+样式七（自适应）的实现要点：
+- 判断 `LocalWindowInfo.current.containerSize` 的宽高比，`w/h >= 1.15` 用竖栏，否则用底栏
+- 不要用 `LocalConfiguration` 或平台 API 判断「是不是平板」——分屏和折叠屏会出错
+- 横竖两套内容结构不同，API 上必须分别收 `content: RowScope.() -> Unit` 和 `verticalContent: ColumnScope.() -> Unit`
+
 ## 6. 适配清单
 
 - 手势条 / 三键导航：`WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()` 加在底部留白上

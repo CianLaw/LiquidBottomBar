@@ -167,7 +167,7 @@ kotlin {
 
 Android 侧唯一要注意的是 `minSdk`：玻璃效果依赖 `RuntimeShader`，API 33 以下会自动退化成实色胶囊，不需要额外分支。
 
-## 六种排布
+## 七种排布
 
 **样式一 · 单胶囊**（`LiquidBottomBarHost`）：所有 tab 装在一个胶囊里，最常规。
 
@@ -291,6 +291,31 @@ LiquidBottomBarHost(
 | 四 · 竖向侧栏 | `LiquidVerticalBarHost` | 横屏、平板、折叠屏展开 |
 | 五 · 贴底长条 | `LiquidSheetBar` | 要更「原生安卓」、不要悬浮感 |
 | 六 · 滚动隐藏 | `rememberLiquidScrollHide` | 沉浸式内容阅读 |
+| 七 · 自适应 | `LiquidAdaptiveBarHost` | 一套代码同时吃竖屏和横屏 |
+
+**样式七 · 自适应**（`LiquidAdaptiveBarHost`）：按窗口宽高比自动在「底部胶囊」和「左侧竖栏」之间切换，一套代码吃竖屏和横屏。
+
+![自适应-竖屏](screenshots/09-自适应-竖屏.png)
+![自适应-横屏](screenshots/10-自适应-横屏.png)
+
+判断的是**当前这块画布的宽高比**，不是设备类型，所以分屏、折叠屏展开、桌面小窗都会给对结果。
+
+```kotlin
+LiquidAdaptiveBarHost(
+    selectedIndex = selected,
+    onSelected = { selected = it },
+    backdrop = glassBackdrop,
+    tabsCount = tabs.size,
+    content = {
+        tabs.forEachIndexed { i, tab -> LiquidBottomBarItem(...) }
+    },
+    verticalContent = {
+        tabs.forEachIndexed { i, tab -> LiquidVerticalBarItem(...) }
+    },
+)
+```
+
+横竖两种排布结构不同（一个 RowScope 一个 ColumnScope），所以内容要传两份。
 
 ## 机型适配
 
