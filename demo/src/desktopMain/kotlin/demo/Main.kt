@@ -47,6 +47,8 @@ import io.github.wanxiang.liquidbar.LiquidBottomBarHost
 import io.github.wanxiang.liquidbar.LiquidBottomBarItem
 import io.github.wanxiang.liquidbar.LiquidBottomBarSearchHost
 import io.github.wanxiang.liquidbar.LiquidCollapsibleBar
+import io.github.wanxiang.liquidbar.LiquidVerticalBarHost
+import io.github.wanxiang.liquidbar.LiquidVerticalBarItem
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
@@ -92,7 +94,12 @@ private fun DemoScreen() {
             modifier = Modifier
                 .fillMaxSize()
                 .then(Modifier.layerBackdrop(glassBackdrop)),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 44.dp),
+            contentPadding = PaddingValues(
+                start = if (style == 3) 100.dp else 20.dp,
+                end = 20.dp,
+                top = 28.dp,
+                bottom = 44.dp,
+            ),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
@@ -105,14 +112,15 @@ private fun DemoScreen() {
                         color = Color(0xFF8A8A8E),
                     )
                     Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        StyleChip("样式一 · 单胶囊", style == 0) { style = 0 }
-                        StyleChip("样式二 · 搜索键", style == 1) { style = 1 }
+                        StyleChip("单胶囊", style == 0) { style = 0 }
+                        StyleChip("搜索键", style == 1) { style = 1 }
                         StyleChip(
-                            if (style == 2 && collapsed) "样式三 · 点这展开" else "样式三 · 可收起",
+                            if (style == 2 && collapsed) "点这展开" else "可收起",
                             style == 2,
                         ) {
                             if (style == 2) collapsed = !collapsed else { style = 2; collapsed = false }
                         }
+                        StyleChip("竖向侧栏", style == 3) { style = 3 }
                     }
                 }
             }
@@ -140,6 +148,32 @@ private fun DemoScreen() {
             ) {
                 listOf("首页", "收藏", "我的").forEachIndexed { index, label ->
                     TabItem(index, label, selected) { selected = it }
+                }
+            }
+        } else if (style == 3) {
+            LiquidVerticalBarHost(
+                selectedIndex = selected,
+                onSelected = { selected = it },
+                backdrop = glassBackdrop,
+                tabsCount = tabs.size,
+                modifier = Modifier.align(Alignment.CenterStart),
+            ) {
+                tabs.forEachIndexed { index, label ->
+                    LiquidVerticalBarItem(
+                        selected = selected == index,
+                        onClick = { selected = index },
+                    ) {
+                        Icon(
+                            imageVector = when (label) {
+                                "首页" -> Icons.Filled.Home
+                                "收藏" -> Icons.Filled.Star
+                                "搜索" -> Icons.Filled.Search
+                                else -> Icons.Filled.Person
+                            },
+                            contentDescription = label,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
                 }
             }
         } else {

@@ -167,7 +167,7 @@ kotlin {
 
 Android 侧唯一要注意的是 `minSdk`：玻璃效果依赖 `RuntimeShader`，API 33 以下会自动退化成实色胶囊，不需要额外分支。
 
-## 两种排布
+## 四种排布
 
 **样式一 · 单胶囊**（`LiquidBottomBarHost`）：所有 tab 装在一个胶囊里，最常规。
 
@@ -219,11 +219,34 @@ LiquidCollapsibleBar(
 
 典型用法是接到列表滚动上：往下滚收起，给内容让位；滚回顶部自动展开。
 
+**样式四 · 竖向侧栏**（`LiquidVerticalBarHost`）：胶囊立起来贴左侧，选中块沿 Y 轴滑动。横屏、平板、折叠屏展开时用。
+
+![样式四-竖向侧栏](screenshots/06-样式四-竖向侧栏.png)
+
+```kotlin
+LiquidVerticalBarHost(
+    selectedIndex = selected,
+    onSelected = { selected = it },
+    backdrop = glassBackdrop,
+    tabsCount = 4,
+    modifier = Modifier.align(Alignment.CenterStart),
+) {
+    tabs.forEachIndexed { index, _ ->
+        LiquidVerticalBarItem(selected = selected == index, onClick = { selected = index }) {
+            Icon(iconOf(index), null, Modifier.size(22.dp))
+        }
+    }
+}
+```
+
+竖排超过 6 项会顶出屏幕，那种情况别用它，用 Drawer。
+
 | 样式 | 入口 | 适用 |
 | --- | --- | --- |
 | 一 · 单胶囊 | `LiquidBottomBarHost` | 通用，4 个以内的 tab |
 | 二 · 胶囊 + 搜索 | `LiquidBottomBarSearchHost` | 搜索是高频入口、想单独突出 |
 | 三 · 可收起 | `LiquidCollapsibleBar` | 内容为主、底栏次要，长列表 |
+| 四 · 竖向侧栏 | `LiquidVerticalBarHost` | 横屏、平板、折叠屏展开 |
 
 ## 机型适配
 

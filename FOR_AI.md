@@ -108,6 +108,9 @@ scaleY                  = spring(0.7f, 250f, 0.001f)
 样式一   [ ●   ●   ●   ● ]                      单胶囊
 样式二   [ ●   ●   ● ]  (○)                     胶囊 + 右侧搜索圆钮
 样式三   (○)  ← 收起态                          可收起：滚动时缩成一枚圆钮
+样式四   [ ● ]                                   竖向侧栏（横屏/平板）
+         [ ● ]
+         [ ● ]
 ```
 
 样式二的圆钮与胶囊必须共用同一个 `backdrop`、同一组 effects 参数、同一份 highlight，
@@ -117,6 +120,13 @@ scaleY                  = spring(0.7f, 250f, 0.001f)
 - 收起态直接复用 `LiquidSearchButton`（56dp 圆钮），只是 icon 换成当前选中项
 - 展开/收起用 `animateContentSize(spring(0.8f, 500f))`，**不要**用 Crossfade（见反模式 9）
 - `collapsedIcon: @Composable (Int) -> Unit` 由调用方决定画什么
+
+样式四的实现要点：
+- 同一套 drawBackdrop 参数，形状仍是 `CircleShape`（竖条两端就是半圆）
+- 宽 = `itemHeight`（默认 56dp），高 = `itemHeight * tabsCount + 8dp`
+- 选中块沿 Y 轴滑动：`offset(y = 4dp + itemHeight * selectedIndex)`，同样用 spring(0.86f, 380f)
+- 条目自带 `weight(1f)`，直接丢进 Column 即可
+- 超过 6 项会超出屏幕，别硬塞
 
 ---
 
