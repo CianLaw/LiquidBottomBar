@@ -1,6 +1,12 @@
 # LiquidBottomBar
 
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.4.10-7F52FF.svg)](https://kotlinlang.org)
+[![Compose Multiplatform](https://img.shields.io/badge/Compose%20Multiplatform-1.12.0-4285F4.svg)](https://www.jetbrains.com/compose-multiplatform/)
+
 iOS 26 那种**悬浮液态玻璃底部导航栏**，抽成独立的 Compose Multiplatform 组件。
+
+> **给 AI / 给接手的人**：先读 [FOR_AI.md](FOR_AI.md)。那里面是参数表、几何尺寸、动效数值、7 条反模式和 7 条自查项，比 README 更适合直接照做。
 
 只有一个底栏。没有登录、没有商店、没有任何业务代码。
 
