@@ -167,7 +167,7 @@ kotlin {
 
 Android 侧唯一要注意的是 `minSdk`：玻璃效果依赖 `RuntimeShader`，API 33 以下会自动退化成实色胶囊，不需要额外分支。
 
-## 四种排布
+## 六种排布
 
 **样式一 · 单胶囊**（`LiquidBottomBarHost`）：所有 tab 装在一个胶囊里，最常规。
 
@@ -241,12 +241,56 @@ LiquidVerticalBarHost(
 
 竖排超过 6 项会顶出屏幕，那种情况别用它，用 Drawer。
 
+**样式五 · 贴底长条**（`LiquidSheetBar`）：占满宽度、只圆上面两个角、直接坐在屏幕底边，不悬浮。
+
+![样式五-贴底长条](screenshots/07-样式五-贴底长条.png)
+
+```kotlin
+LiquidSheetBar(
+    selectedIndex = selected,
+    onSelected = { selected = it },
+    backdrop = glassBackdrop,
+    tabsCount = 4,
+) {
+    tabs.forEachIndexed { index, label ->
+        LiquidBottomBarItem(
+            modifier = Modifier.weight(1f),   // 长条里用 weight 平均分
+            selected = selected == index,
+            onClick = { selected = index },
+        ) { Icon(iconOf(label), null, Modifier.size(22.dp)); Text(label) }
+    }
+}
+```
+
+底部要自己叠手势条：`Modifier.padding(bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())`。
+
+**样式六 · 滚动隐藏**（`rememberLiquidScrollHide`）：往下滚把底栏推出屏幕，往回滚再拉回来。它不是组件，是「状态 + 位移」：
+
+![样式六-滚动隐藏](screenshots/08-样式六-滚动隐藏.png)
+
+```kotlin
+val hide = rememberLiquidScrollHide(
+    scrollOffset = { listState.firstVisibleItemIndex * 10_000 + listState.firstVisibleItemScrollOffset },
+)
+
+LazyColumn(state = listState) { /* ... */ }
+
+LiquidBottomBarHost(
+    modifier = Modifier.offset(y = hide.offset),
+    ...
+)
+```
+
+需要调用方把「当前滚动位置」喂进来，因为底栏和滚动容器是兄弟节点。**不要**指望 `NestedScrollConnection`：实测在 Compose Desktop 的滚轮下，滚动容器不向祖先派发 `onPostScroll`，桌面端会完全失效。
+
 | 样式 | 入口 | 适用 |
 | --- | --- | --- |
 | 一 · 单胶囊 | `LiquidBottomBarHost` | 通用，4 个以内的 tab |
 | 二 · 胶囊 + 搜索 | `LiquidBottomBarSearchHost` | 搜索是高频入口、想单独突出 |
 | 三 · 可收起 | `LiquidCollapsibleBar` | 内容为主、底栏次要，长列表 |
 | 四 · 竖向侧栏 | `LiquidVerticalBarHost` | 横屏、平板、折叠屏展开 |
+| 五 · 贴底长条 | `LiquidSheetBar` | 要更「原生安卓」、不要悬浮感 |
+| 六 · 滚动隐藏 | `rememberLiquidScrollHide` | 沉浸式内容阅读 |
 
 ## 机型适配
 

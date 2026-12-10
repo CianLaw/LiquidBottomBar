@@ -111,6 +111,8 @@ scaleY                  = spring(0.7f, 250f, 0.001f)
 样式四   [ ● ]                                   竖向侧栏（横屏/平板）
          [ ● ]
          [ ● ]
+样式五   ▁▁▁▁▁▁▁▁▁▁▁▁▁▁                          贴底长条（不悬浮，顶部圆角 26dp）
+样式六   （滚动时整体下移 120dp）                  滚动隐藏
 ```
 
 样式二的圆钮与胶囊必须共用同一个 `backdrop`、同一组 effects 参数、同一份 highlight，
@@ -129,6 +131,17 @@ scaleY                  = spring(0.7f, 250f, 0.001f)
 - 超过 6 项会超出屏幕，别硬塞
 
 ---
+
+样式五的实现要点：
+- 形状 `RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)`，底部直角、贴屏幕边
+- 无 dropShadow，有 shadow 就不像「屏幕的一部分」了
+- 条目用 `Modifier.weight(1f)` 均分，选中块宽度 = (总宽 - 8dp) / tab 数
+- 圆角 26dp 而不是 50%，因为高度只有 62dp，半圆会显胖
+
+样式六的实现要点：
+- 读滚动位置（`firstVisibleItemIndex * 10000 + firstVisibleItemScrollOffset`），不要用 NestedScrollConnection
+- 向下 delta > 8 隐藏，向上 delta < -8 显示，回到顶部强制显示
+- 位移 120dp 配 spring(0.85f, 420f)
 
 ## 6. 适配清单
 

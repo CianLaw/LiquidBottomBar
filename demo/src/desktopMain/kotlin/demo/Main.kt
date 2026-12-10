@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,7 +48,9 @@ import io.github.wanxiang.liquidbar.LiquidBottomBarHost
 import io.github.wanxiang.liquidbar.LiquidBottomBarItem
 import io.github.wanxiang.liquidbar.LiquidBottomBarSearchHost
 import io.github.wanxiang.liquidbar.LiquidCollapsibleBar
+import io.github.wanxiang.liquidbar.LiquidSheetBar
 import io.github.wanxiang.liquidbar.LiquidVerticalBarHost
+import io.github.wanxiang.liquidbar.rememberLiquidScrollHide
 import io.github.wanxiang.liquidbar.LiquidVerticalBarItem
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.blur.layerBackdrop
@@ -76,6 +79,9 @@ private fun DemoScreen() {
     var selected by remember { mutableIntStateOf(0) }
     var style by remember { mutableIntStateOf(0) }
     val gridState = rememberLazyGridState()
+    val hide = rememberLiquidScrollHide(
+        scrollOffset = { gridState.firstVisibleItemIndex * 10_000 + gridState.firstVisibleItemScrollOffset },
+    )
     var collapsed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val glassBackdrop = rememberLayerBackdrop {
@@ -111,7 +117,8 @@ private fun DemoScreen() {
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color(0xFF8A8A8E),
                     )
-                    Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         StyleChip("单胶囊", style == 0) { style = 0 }
                         StyleChip("搜索键", style == 1) { style = 1 }
                         StyleChip(
@@ -121,6 +128,11 @@ private fun DemoScreen() {
                             if (style == 2) collapsed = !collapsed else { style = 2; collapsed = false }
                         }
                         StyleChip("竖向侧栏", style == 3) { style = 3 }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        StyleChip("贴底长条", style == 4) { style = 4 }
+                        StyleChip("滚动隐藏${if (hide.hidden) "·已隐藏" else ""}", style == 5) { style = 5 }
+                    }
                     }
                 }
             }
@@ -175,6 +187,46 @@ private fun DemoScreen() {
                         )
                     }
                 }
+            }
+        } else if (style == 4) {
+            LiquidSheetBar(
+                selectedIndex = selected,
+                onSelected = { selected = it },
+                backdrop = glassBackdrop,
+                tabsCount = tabs.size,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            ) {
+                tabs.forEachIndexed { index, label ->
+                    LiquidBottomBarItem(
+                        modifier = Modifier.weight(1f),
+                        selected = selected == index,
+                        onClick = { selected = index },
+                    ) {
+                        Icon(
+                            imageVector = when (label) {
+                                "首页" -> Icons.Filled.Home
+                                "收藏" -> Icons.Filled.Star
+                                "搜索" -> Icons.Filled.Search
+                                else -> Icons.Filled.Person
+                            },
+                            contentDescription = label,
+                            modifier = Modifier.size(22.dp),
+                        )
+                        Text(label)
+                    }
+                }
+            }
+        } else if (style == 5) {
+            LiquidBottomBarHost(
+                selectedIndex = selected,
+                onSelected = { selected = it },
+                backdrop = glassBackdrop,
+                tabsCount = tabs.size,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .offset(y = hide.offset),
+            ) {
+                tabs.forEachIndexed { index, label -> TabItem(index, label, selected) { selected = it } }
             }
         } else {
             LiquidCollapsibleBar(
